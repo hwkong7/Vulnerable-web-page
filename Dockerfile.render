@@ -1,0 +1,33 @@
+# Combined single-image build for public deployment (e.g. Render).
+# Serves the React frontend with nginx and reverse-proxies /api to a local
+# uvicorn backend, so everything lives on ONE origin/URL and cookie login works.
+
+# ---------- 1) build the frontend ----------
+FROM node:20-alpine AS web
+WORKDIR /web
+COPY frontend/package.json ./
+RUN npm install
+COPY frontend/ ./
+# Same-origin API: no VITE_API_BASE -> axios uses "/api" on the same host.
+RUN npm run build
+
+# ---------- 2) backend + nginx in one image ----------
+FROM python:3.11-slim
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends nginx gettext-base \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+COPY backend/requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY backend/app ./app
+
+# Static frontend + nginx template + start script
+COPY --from=web /web/dist /usr/share/nginx/html
+COPY deploy/nginx.render.conf.template /etc/nginx/templates/default.conf.template
+COPY deploy/start.sh /start.sh
+RUN chmod +x /start.sh
+
+ENV PORT=10000 DB_PATH=/app/app/mochi.db
+EXPOSE 10000
+CMD ["/start.sh"]

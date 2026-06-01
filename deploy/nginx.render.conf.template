@@ -1,0 +1,29 @@
+server {
+    # Render (and most PaaS) inject the public port via $PORT.
+    listen ${PORT};
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # SPA fallback: serve index.html for any non-file route.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Reverse-proxy the API to the local uvicorn backend (same origin).
+    location /api/ {
+        proxy_pass http://127.0.0.1:9001/api/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Cookie $http_cookie;
+        proxy_pass_header Set-Cookie;
+    }
+
+    # Convenience: expose backend health at /health too.
+    location = /health {
+        proxy_pass http://127.0.0.1:9001/health;
+    }
+}

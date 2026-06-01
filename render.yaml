@@ -1,0 +1,12 @@
+# Render Blueprint — one public web service that serves the frontend and the
+# API on a single URL. Deploy via https://dashboard.render.com -> New -> Blueprint
+# and point it at this repo/branch.
+services:
+  - type: web
+    name: mochi-market
+    runtime: docker
+    dockerfilePath: ./Dockerfile.render
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /health
+    # Render sets $PORT automatically; the container reads it.

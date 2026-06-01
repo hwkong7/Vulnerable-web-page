@@ -35,6 +35,19 @@ docker compose up --build
 "auth": { "auth_type": "cookie", "cookies": { "session": "kim-token" } }
 ```
 
+## 공개 URL로 배포하기 (Render)
+프론트+백엔드를 **한 컨테이너 한 주소**로 묶어 배포합니다(`Dockerfile.render`).
+같은 오리진이라 쿠키 로그인이 그대로 동작하고, 진단도구는 이 공개 URL을 직접 스캔할 수 있습니다.
+
+1. https://dashboard.render.com → **New → Blueprint**
+2. 이 저장소(`hwkong7/Vulnerable-web-page`)와 브랜치 `claude/epic-euler-A1Gr8` 선택
+3. `render.yaml` 이 자동 인식됨 → **Apply** (Free 플랜)
+4. 빌드가 끝나면 `https://mochi-market-xxxx.onrender.com` 같은 공개 주소가 생깁니다
+
+> ⚠️ 이 앱은 **일부러 취약하게** 만든 것입니다. 공개 URL은 누구나 악용할 수 있으니
+> **발표용으로만 잠깐 띄우고 끝나면 서비스를 Suspend/Delete** 하세요.
+> 진단도구에서는 `base_url` 을 이 공개 주소로 바꿔 스캔하면 됩니다(쿠키 `session=kim-token`).
+
 ## 로컬 개발 (Docker 없이)
 백엔드:
 ```bash
