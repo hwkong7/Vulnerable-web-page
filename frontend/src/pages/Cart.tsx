@@ -4,6 +4,7 @@ import client from '../api/client'
 import { useAuth } from '../api/auth'
 import type { CartItem } from '../api/types'
 import { won } from '../api/types'
+import SmartImage from '../components/SmartImage'
 
 export default function Cart() {
   const { refresh } = useAuth()
@@ -12,13 +13,23 @@ export default function Cart() {
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
 
-  const load = () => {
+  // Retry once on a transient failure (free-tier cold start) instead of
+  // wiping the cart, which made items look like they "disappeared".
+  const load = (retry = 1) => {
     setLoading(true)
     client
       .get<CartItem[]>('/api/cart')
-      .then((res) => setItems(res.data))
-      .catch(() => setItems([]))
-      .finally(() => setLoading(false))
+      .then((res) => {
+        setItems(res.data)
+        setLoading(false)
+      })
+      .catch(() => {
+        if (retry > 0) {
+          setTimeout(() => load(retry - 1), 1500)
+        } else {
+          setLoading(false)
+        }
+      })
   }
 
   useEffect(() => {
@@ -83,15 +94,11 @@ export default function Cart() {
           {items.map((it) => (
             <div className="cart-item" key={it.item_id}>
               <div className="cart-thumb">
-                {it.image ? (
-                  <img
-                    src={it.image}
-                    alt={it.name}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 12 }}
-                  />
-                ) : (
-                  '🧁'
-                )}
+                <SmartImage
+                  base={it.image}
+                  alt={it.name}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 12 }}
+                />
               </div>
               <div style={{ flex: 1 }}>
                 <div className="product-name">{it.name}</div>

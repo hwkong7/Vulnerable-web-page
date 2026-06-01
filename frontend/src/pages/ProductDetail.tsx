@@ -4,6 +4,7 @@ import client from '../api/client'
 import { useAuth } from '../api/auth'
 import type { Product, Review } from '../api/types'
 import { won } from '../api/types'
+import SmartImage from '../components/SmartImage'
 
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>()
@@ -88,18 +89,14 @@ export default function ProductDetail() {
     <div className="page">
       <div className="card" style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
         <div
-          className="product-thumb"
-          style={{ width: 280, height: 280, borderRadius: 'var(--radius)', flexShrink: 0 }}
+          className="product-thumb detail-thumb"
+          style={{ borderRadius: 'var(--radius)', flexShrink: 0 }}
         >
-          {product.image ? (
-            <img
-              src={product.image}
-              alt={product.name}
-              style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--radius)' }}
-            />
-          ) : (
-            <span>🧁</span>
-          )}
+          <SmartImage
+            base={product.image}
+            alt={product.name}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'var(--radius)' }}
+          />
         </div>
 
         <div style={{ flex: 1, minWidth: 240 }}>

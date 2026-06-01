@@ -98,19 +98,22 @@ def _seed(cur: sqlite3.Cursor) -> None:
         users,
     )
 
+    # Image is an extension-less base path served from the frontend's
+    # /public/products folder. The client tries .jpg/.png/.webp and falls back
+    # to a cute emoji, so any uploaded format works.
     products = [
         ("모찌 토끼 인형", "말랑말랑 귀여운 토끼 인형이에요 🐰", 18000,
-         "https://placehold.co/400x400/ffd6e8/ff85a2?text=Mochi+Bunny", 50),
+         "/products/bunny", 50),
         ("푸딩 고양이 키링", "달콤한 푸딩 고양이 키링 🐱🍮", 7500,
-         "https://placehold.co/400x400/fff3c4/f0a500?text=Pudding+Cat", 120),
+         "/products/pudding-cat", 120),
         ("구름 베어 담요", "구름처럼 포근한 곰돌이 담요 ☁️🐻", 32000,
-         "https://placehold.co/400x400/d6eaff/6ca8ff?text=Cloud+Bear", 30),
+         "/products/cloud-bear", 30),
         ("딸기 판다 머그컵", "딸기우유색 판다 머그컵 🐼🍓", 12000,
-         "https://placehold.co/400x400/ffe0e9/ff6f91?text=Berry+Panda", 80),
+         "/products/strawberry-panda", 80),
         ("마카롱 양말 세트", "파스텔 마카롱 컬러 양말 5종 🧦", 9900,
-         "https://placehold.co/400x400/e8f5e9/81c784?text=Macaron+Socks", 200),
+         "/products/macaron-socks", 200),
         ("별가루 다이어리", "반짝이는 별가루 다이어리 ✨📔", 15000,
-         "https://placehold.co/400x400/ede7f6/9575cd?text=Stardust+Diary", 60),
+         "/products/stardust-diary", 60),
     ]
     cur.executemany(
         "INSERT INTO products (name, description, price, image, stock) "

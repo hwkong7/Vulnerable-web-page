@@ -13,17 +13,27 @@ export default function Home() {
   useEffect(() => {
     let active = true
     setLoading(true)
-    client
-      .get<Product[]>('/api/products', { params: q ? { q } : {} })
-      .then((res) => {
-        if (active) setProducts(res.data)
-      })
-      .catch(() => {
-        if (active) setProducts([])
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
+    // Retry once on a transient failure (free-tier cold start) so the product
+    // list doesn't intermittently render empty.
+    const fetchProducts = (retry: number) => {
+      client
+        .get<Product[]>('/api/products', { params: q ? { q } : {} })
+        .then((res) => {
+          if (active) {
+            setProducts(res.data)
+            setLoading(false)
+          }
+        })
+        .catch(() => {
+          if (!active) return
+          if (retry > 0) {
+            setTimeout(() => fetchProducts(retry - 1), 1500)
+          } else {
+            setLoading(false)
+          }
+        })
+    }
+    fetchProducts(1)
     return () => {
       active = false
     }

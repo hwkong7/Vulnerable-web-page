@@ -1,20 +1,17 @@
 import { Link } from 'react-router-dom'
 import type { Product } from '../api/types'
 import { won } from '../api/types'
+import SmartImage from './SmartImage'
 
 export default function ProductCard({ product }: { product: Product }) {
   return (
     <Link to={`/product/${product.id}`} className="product-card">
       <div className="product-thumb">
-        {product.image ? (
-          <img
-            src={product.image}
-            alt={product.name}
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-          />
-        ) : (
-          <span>🧁</span>
-        )}
+        <SmartImage
+          base={product.image}
+          alt={product.name}
+          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+        />
       </div>
       <div className="product-body">
         <div className="product-name">{product.name}</div>

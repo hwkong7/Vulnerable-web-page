@@ -252,8 +252,22 @@ textarea.input {
 /* ---------- Product grid ---------- */
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 18px;
+}
+
+/* Product detail hero image: responsive, capped so it isn't huge. */
+.detail-thumb {
+  width: 240px;
+  height: 240px;
+}
+
+@media (max-width: 560px) {
+  .detail-thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
 }
 
 .product-card {
