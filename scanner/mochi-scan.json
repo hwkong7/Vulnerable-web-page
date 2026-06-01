@@ -1,0 +1,42 @@
+{
+  "base_url": "http://host.docker.internal:9001",
+  "auth": {
+    "name": "kim normal user",
+    "auth_type": "cookie",
+    "cookies": {
+      "session": "kim-token"
+    },
+    "headers": {},
+    "description": "Normal user session for Mochi Market broken access control PoCs"
+  },
+  "endpoints": [
+    {
+      "path": "/api/profile",
+      "method": "GET",
+      "endpoint_type": "login_required",
+      "query_params": {
+        "user_id": 1
+      }
+    },
+    {
+      "path": "/api/users/1",
+      "method": "GET",
+      "endpoint_type": "login_required"
+    },
+    {
+      "path": "/api/orders/1",
+      "method": "GET",
+      "endpoint_type": "login_required"
+    },
+    {
+      "path": "/api/admin/users",
+      "method": "GET",
+      "endpoint_type": "login_required"
+    },
+    {
+      "path": "/api/admin/dashboard",
+      "method": "GET",
+      "endpoint_type": "login_required"
+    }
+  ]
+}
